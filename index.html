@@ -720,40 +720,42 @@
             </section>
 
             <section class="panel" id="modelo">
-                <h3>Modelo real del script del profesor</h3>
+                <h3>Modelo del PDF y tabla del profesor</h3>
                 <p>
-                    El archivo <strong>InsertTPLibrary.sql</strong> carga datos sobre la base <strong>library</strong> y usa estas tablas: <strong>Estudiantes</strong>, <strong>Autores</strong>, <strong>Tipos</strong>, <strong>Libros</strong> y <strong>Prestamos</strong>. Ajusté las consultas a los nombres reales del script del profesor.
+                    El enunciado pide crear tablas como en el modelo de datos (UNPAZ) y cargar datos. El archivo <strong>InsertTPLibrary.sql</strong> trabaja sobre <strong>library</strong> en las mismas tablas:
+                    <strong>Estudiantes</strong>, <strong>Autores</strong>, <strong>Tipos</strong>, <strong>Libros</strong> y <strong>Prestamos</strong>. Las PK deben ser <strong>IDENTITY</strong> porque el script usa <code>SET IDENTITY_INSERT</code> para forzar IDs. Tras ejecutarlo sin errores, podés chequear cantidades típicas: <strong>18</strong> Tipos,
+                    <strong>36</strong> Autores, <strong>168</strong> Libros, <strong>505</strong> Estudiantes y <strong>6308</strong> Prestamos.
                 </p>
                 <div class="schema-grid">
                     <div class="table-card">
                         <strong>Estudiantes</strong>
-                        <span>studentId PK</span>
-                        <span>Nombre, Apellido</span>
-                        <span>FechaNacimiento</span>
-                        <span>Genero, Clase</span>
-                        <span>Punto</span>
+                        <span>studentId PK · IDENTITY</span>
+                        <span>Nombre varchar(20), Apellido varchar(20)</span>
+                        <span>FechaNacimiento date</span>
+                        <span>Genero varchar(10), Clase varchar(7)</span>
+                        <span>Punto int (nullable)</span>
                     </div>
                     <div class="table-card">
                         <strong>Autores</strong>
-                        <span>authorId PK</span>
-                        <span>Nombre</span>
-                        <span>Apellido</span>
+                        <span>authorId PK · IDENTITY</span>
+                        <span>Nombre varchar(50)</span>
+                        <span>Apellido varchar(70)</span>
                     </div>
                     <div class="table-card">
                         <strong>Tipos</strong>
-                        <span>typeId PK</span>
-                        <span>DescripcionTipo</span>
+                        <span>typeId PK · IDENTITY</span>
+                        <span>DescripcionTipo varchar(30)</span>
                     </div>
                     <div class="table-card">
                         <strong>Libros</strong>
-                        <span>bookId PK</span>
-                        <span>NombreLibro</span>
-                        <span>CantPaginas, Punto</span>
+                        <span>bookId PK · IDENTITY</span>
+                        <span>NombreLibro varchar(90)</span>
+                        <span>CantPaginas, Punto int</span>
                         <span>authorId FK, typeId FK</span>
                     </div>
                     <div class="table-card">
                         <strong>Prestamos</strong>
-                        <span>borrowId PK</span>
+                        <span>borrowId PK · IDENTITY</span>
                         <span>studentId FK</span>
                         <span>bookId FK</span>
                         <span>DiaPrestamo</span>
@@ -762,14 +764,15 @@
                 </div>
                 <div class="code-block">
                     <div class="code-toolbar">
-                        <span>Script base opcional para probar si no tenés el del profesor</span>
+                        <span>DDL modelo UNPAZ (coincide con InsertTPLibrary.sql)</span>
                         <button class="copy-btn" data-copy-target="setupSql">Copiar SQL</button>
                     </div>
                     <pre><code id="setupSql"></code></pre>
                 </div>
                 <div class="tip">
-                    Orden de carga recomendado por el práctico: primero Estudiantes, después Autores, Tipos, Libros y por último Prestamos.
-                    Ese orden evita errores de claves foráneas porque las tablas hijas necesitan que existan las filas padre.
+                    <strong>Orden del práctico (enunciado):</strong> Estudiantes → Autores → Tipos → Libros → Prestamos (respeta FKs).
+                    El script oficial suele hacer <code>DELETE</code> previo en orden hijo padre y luego insertar; el orden físico dentro del archivo puede diferir pero siempre debe respetarse que existan padres antes que hijos.
+                    Con <strong>IDENTITY</strong> las tablas están listas para el <code>SET IDENTITY_INSERT</code> del script.
                 </div>
             </section>
 
@@ -778,7 +781,7 @@
                 <p>
                     El enlace del campus requiere iniciar sesión, por eso desde esta página no puedo descargarlo automáticamente.
                     Abrilo desde tu navegador estando logueado, copiá el contenido del archivo o descargalo, y pegalo/cargalo acá.
-                    La página detecta tablas, columnas e INSERTs para comparar el script real con las consultas de la guía.
+                    La página detecta tablas, columnas e INSERTs para comparar el script real con las consultas de la guía (en un dump grande puede tardar unos segundos).
                 </p>
                 <div class="script-tools">
                     <div class="script-drop">
@@ -850,28 +853,28 @@ GO
 
 CREATE TABLE dbo.Estudiantes (
     studentId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Estudiantes PRIMARY KEY,
-    Nombre VARCHAR(60) NOT NULL,
-    Apellido VARCHAR(60) NOT NULL,
+    Nombre VARCHAR(20) NOT NULL,
+    Apellido VARCHAR(20) NOT NULL,
     FechaNacimiento DATE NOT NULL,
-    Genero CHAR(1) NOT NULL CONSTRAINT CK_Estudiantes_Genero CHECK (Genero IN ('M', 'F')),
-    Clase VARCHAR(30) NOT NULL,
+    Genero VARCHAR(10) NOT NULL,
+    Clase VARCHAR(7) NOT NULL,
     Punto INT NULL
 );
 
 CREATE TABLE dbo.Autores (
     authorId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Autores PRIMARY KEY,
-    Nombre VARCHAR(60) NOT NULL,
-    Apellido VARCHAR(60) NOT NULL
+    Nombre VARCHAR(50) NOT NULL,
+    Apellido VARCHAR(70) NOT NULL
 );
 
 CREATE TABLE dbo.Tipos (
     typeId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Tipos PRIMARY KEY,
-    DescripcionTipo VARCHAR(60) NOT NULL
+    DescripcionTipo VARCHAR(30) NOT NULL
 );
 
 CREATE TABLE dbo.Libros (
     bookId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Libros PRIMARY KEY,
-    NombreLibro VARCHAR(120) NOT NULL,
+    NombreLibro VARCHAR(90) NOT NULL,
     CantPaginas INT NOT NULL,
     Punto INT NULL,
     authorId INT NOT NULL,
@@ -888,7 +891,17 @@ CREATE TABLE dbo.Prestamos (
     DiaCompra DATETIME NOT NULL,
     CONSTRAINT FK_Prestamos_Estudiantes FOREIGN KEY (studentId) REFERENCES dbo.Estudiantes(studentId),
     CONSTRAINT FK_Prestamos_Libros FOREIGN KEY (bookId) REFERENCES dbo.Libros(bookId)
-);`;
+);
+GO
+
+-- Tras ejecutar InsertTPLibrary.sql, verificación típica (UNPAZ campus):
+SELECT 'Tipos'       AS Tabla, COUNT(*) AS Filas FROM dbo.Tipos
+UNION ALL SELECT 'Autores',     COUNT(*) FROM dbo.Autores
+UNION ALL SELECT 'Libros',      COUNT(*) FROM dbo.Libros
+UNION ALL SELECT 'Estudiantes', COUNT(*) FROM dbo.Estudiantes
+UNION ALL SELECT 'Prestamos',   COUNT(*) FROM dbo.Prestamos;
+-- Resultado esperado (InsertTPLibrary campus): 18, 36, 168, 505, 6308
+`;
 
         const exercises = [
             {
@@ -897,20 +910,20 @@ CREATE TABLE dbo.Prestamos (
                 category: "Modelo",
                 focus: "DDL y relaciones",
                 task: "Interpretar el modelo y crear todas las tablas con claves principales y foráneas. Después cargar datos en el orden indicado.",
-                explanation: "Las claves primarias identifican cada fila. Las claves foráneas conectan tablas y obligan a cargar primero las tablas padre. Por eso Prestamos se carga al final: necesita estudiantes y libros ya existentes.",
+                explanation: "Las claves primarias identifican cada fila y conviene usar IDENTITY(1,1) cuando el script de carga del profesor usa SET IDENTITY_INSERT. Las claves foráneas obligan a existir padres antes que hijos, por eso Prestamos se carga después de estudiantes y libros.",
                 sql: `USE [library];
 GO
 
--- Si ya usaste el script base de arriba, este punto queda cubierto.
--- Orden correcto para INSERT:
--- 1) Estudiantes
--- 2) Autores
--- 3) Tipos
--- 4) Libros
--- 5) Prestamos
+-- Creá antes las tablas con el DDL de la guía (#modelo), luego cargá datos.
+-- El script oficial InsertTPLibrary.sql suele hacer DELETE hijo→padre, luego INSERT
+-- usando SET IDENTITY_INSERT (requiere PK con IDENTITY). El orden físico dentro del
+-- archivo puede no ser Estudiantes primero; importa solo respetar las FK.
+
+-- Ejemplo pedagógico (orden del enunciado). Si ejecutás después el script masivo del profe,
+-- conviene hacerlo contra tablas vacías o dejar solo este bloque como referencia:
 
 INSERT INTO dbo.Estudiantes (Nombre, Apellido, FechaNacimiento, Genero, Clase, Punto)
-VALUES ('Ana', 'Paz', '2001-05-10', 'F', 'A', 100);
+VALUES ('Ana', 'Paz', '2001-05-10', 'F', '10A', 100);
 
 INSERT INTO dbo.Autores (Nombre, Apellido)
 VALUES ('Julio', 'Cortazar');
@@ -923,7 +936,7 @@ VALUES ('Rayuela', 635, 3, 1, 1);
 
 INSERT INTO dbo.Prestamos (studentId, bookId, DiaPrestamo, DiaCompra)
 VALUES (1, 1, '2022-09-01', '2022-09-15');`,
-                tip: "Si aparece un error de FK, revisá que el ID que insertás exista en la tabla padre.",
+                tip: "Si falla SET IDENTITY_INSERT, revisá que las PK lleven IDENTITY como en la guía. Si falla un FK en un ejemplo manual, el ID debe existir en la tabla padre.",
                 checklist: ["Identifiqué todas las PK.", "Identifiqué todas las FK.", "Cargué datos respetando el orden padre-hijo."]
             },
             {
@@ -1449,7 +1462,12 @@ ORDER BY NombreLibro;`,
 
         const flashcards = [
             {
-                tag: "FK",
+                tag: "Modelo",
+                question: "¿Por qué las PK llevan IDENTITY en este práctico?",
+                hint: "Leé el INSERT masivo que te da la cátedra.",
+                answer: "InsertTPLibrary.sql usa SET IDENTITY_INSERT para cargar valores de ID exactos; eso solo aplica sobre columnas IDENTITY."
+            },
+            {
                 question: "¿Por qué Prestamos se inserta al final?",
                 hint: "Pensá en qué tablas necesita consultar la clave foránea.",
                 answer: "Porque Prestamos depende de Estudiantes y Libros. Si insertás un préstamo con studentId o bookId inexistente, la FK lo rechaza."
